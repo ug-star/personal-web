@@ -1,0 +1,10 @@
+.git
+.vercel
+__pycache__
+*.pyc
+*.pyo
+*.log
+db.sqlite3
+staticfiles
+media
+.env

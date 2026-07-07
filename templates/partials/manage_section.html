@@ -1,0 +1,79 @@
+{% load resume_extras %}
+
+<div class="card-item mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="item-title mb-1">{{ title }}</h2>
+            {% if upload_hint %}<p class="text-muted small mb-0">{{ upload_hint }}</p>{% endif %}
+        </div>
+    </div>
+
+    <div class="accordion mb-4" id="add-{{ model_name }}">
+        <div class="accordion-item">
+            <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#add-form-{{ model_name }}">
+                    新增{{ title }}
+                </button>
+            </h3>
+            <div id="add-form-{{ model_name }}" class="accordion-collapse collapse">
+                <div class="accordion-body">
+                    <form method="post" enctype="multipart/form-data" action="{% url 'item_create' model_name %}">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            {% for field in form %}
+                            <div class="col-md-{% if field.field.widget.input_type == 'textarea' %}12{% else %}6{% endif %}">
+                                <label class="form-label">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button class="btn btn-primary mt-3" type="submit"><i class="bi bi-plus-lg"></i> 新增</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% with rows=edit_forms|get_item:model_name %}
+    {% if rows %}
+    <div class="accordion" id="edit-{{ model_name }}">
+        {% for row in rows %}
+        <div class="accordion-item">
+            <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#edit-{{ model_name }}-{{ row.item.pk }}">
+                    {{ row.item }}
+                </button>
+            </h3>
+            <div id="edit-{{ model_name }}-{{ row.item.pk }}" class="accordion-collapse collapse">
+                <div class="accordion-body">
+                    <form method="post" enctype="multipart/form-data" action="{% url 'item_update' model_name row.item.pk %}">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            {% for field in row.form %}
+                            <div class="col-md-{% if field.field.widget.input_type == 'textarea' %}12{% else %}6{% endif %}">
+                                <label class="form-label">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> 保存</button>
+                        </div>
+                    </form>
+                    <form method="post" action="{% url 'item_delete' model_name row.item.pk %}" class="mt-2" onsubmit="return confirm('确认删除这条内容吗？');">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-trash"></i> 删除</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">暂无内容。</p>
+    {% endif %}
+    {% endwith %}
+</div>

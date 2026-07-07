@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article.title }} - 个人随笔{% endblock %}
+
+{% block content %}
+<section class="article-detail">
+    <div class="article-header">
+        <a href="{% url 'home' %}#articles" class="btn btn-sm btn-outline-dark mb-3">
+            <i class="bi bi-arrow-left"></i> 返回随笔列表
+        </a>
+        <h1 class="article-title">{{ article.title }}</h1>
+        <p class="item-meta mt-2">
+            {{ article.created_at|date:"Y年n月j日 H:i" }}
+            {% if article.updated_at != article.created_at %}
+            · 更新于 {{ article.updated_at|date:"Y年n月j日 H:i" }}
+            {% endif %}
+        </p>
+    </div>
+    <div class="article-content">
+        {{ content_html|safe }}
+    </div>
+</section>
+{% endblock %}

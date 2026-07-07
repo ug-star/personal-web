@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}{% if profile %}{{ profile.name }}的个人履历{% else %}个人履历{% endif %}{% endblock %}
+
+{% block content %}
+<section id="about" class="hero-section">
+    <div class="container" style="position:relative;z-index:1;">
+        <div class="row align-items-center">
+            <div class="col-lg-8" data-aos="fade-right">
+                <h1 class="hero-name">{% if profile %}{{ profile.name }}{% else %}你的姓名{% endif %}</h1>
+                <p class="hero-title">{% if profile %}{{ profile.title }}{% else %}计算机专业学生{% endif %}</p>
+                <p class="hero-bio">{% if profile %}{{ profile.bio_short }}{% endif %}</p>
+                <div class="hero-links">
+                    <a href="{% url 'manage' %}" class="btn btn-primary btn-sm"><i class="bi bi-pencil-square"></i> 编辑内容</a>
+                    <a href="{% url 'resume_export' %}" class="btn btn-outline-dark btn-sm"><i class="bi bi-download"></i> 导出简历</a>
+                    {% if profile.github %}
+                    <a href="{{ profile.github }}" target="_blank" class="btn btn-outline-dark btn-sm"><i class="bi bi-github"></i> GitHub</a>
+                    {% endif %}
+                    {% if profile.email %}
+                    <a href="mailto:{{ profile.email }}" class="btn btn-outline-dark btn-sm"><i class="bi bi-envelope"></i> Email</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% if profile and profile.avatar %}
+            <div class="col-lg-4 text-center mt-4 mt-lg-0" data-aos="zoom-in">
+                <img src="{{ profile.avatar.url }}" alt="{{ profile.name }}" class="hero-avatar">
+            </div>
+            {% endif %}
+        </div>
+        {% if profile.bio_full %}
+        <div class="row mt-4" data-aos="fade-up">
+            <div class="col"><div class="bio-full">{{ profile.bio_full|linebreaks }}</div></div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section id="stats" class="section bg-light">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-6 col-md-3" data-aos="fade-up">
+                <div class="stat-number" data-target="{{ competition_list|length }}">0</div>
+                <div class="stat-label">竞赛经历</div>
+            </div>
+            <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-number" data-target="{{ certificate_list|length }}">0</div>
+                <div class="stat-label">证书资质</div>
+            </div>
+            <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-number" data-target="{{ project_list|length }}">0</div>
+                <div class="stat-label">项目作品</div>
+            </div>
+            <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-number" data-target="{{ grade_list|length }}">0</div>
+                <div class="stat-label">课程成绩</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="education" class="section">
+    <div class="container">
+        <h2 class="section-title" data-aos="fade-up">教育背景</h2>
+        {% if education_list %}
+        <div class="timeline">
+            {% for edu in education_list %}
+            <div class="timeline-item" data-aos="fade-up">
+                <div class="timeline-marker"></div>
+                <div class="timeline-content">
+                    <h3 class="item-title">{{ edu.school }}</h3>
+                    <p class="item-subtitle">{{ edu.major }} · {{ edu.degree }}</p>
+                    <p class="item-meta">{{ edu.start_year }}年{% if edu.end_year %} - {{ edu.end_year }}年{% else %}至今{% endif %}{% if edu.gpa %} · GPA {{ edu.gpa }}{% endif %}</p>
+                    {% if edu.description %}<p class="item-desc">{{ edu.description }}</p>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}<p class="text-muted">暂无教育背景</p>{% endif %}
+    </div>
+</section>
+
+<section id="skills" class="section bg-light">
+    <div class="container">
+        <h2 class="section-title" data-aos="fade-up">技术能力</h2>
+        {% if skill_categories %}
+        <div class="row">
+            {% for cat in skill_categories %}
+            <div class="col-md-6 col-lg-4" data-aos="fade-up">
+                <h3 class="skill-category-title">{{ cat.name }}</h3>
+                {% for skill in cat.skill_set.all %}
+                <div class="skill-item">
+                    <div class="skill-header">
+                        <span class="skill-name">{{ skill.name }}</span>
+                        <span class="skill-pct">{{ skill.proficiency }}%</span>
+                    </div>
+                    <div class="skill-bar"><div class="skill-fill" style="width: {{ skill.proficiency }}%"></div></div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}<p class="text-muted">暂无技能信息</p>{% endif %}
+    </div>
+</section>
+
+<section id="competitions" class="section">
+    <div class="container">
+        <h2 class="section-title" data-aos="fade-up">竞赛经历</h2>
+        {% if competition_list %}
+        <div class="row g-4">
+            {% for comp in competition_list %}
+            <div class="col-md-6" data-aos="fade-up">
+                <div class="card-item">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h3 class="item-title">{{ comp.name }}</h3>
+                        <span class="badge-level">{{ comp.get_level_display }}</span>
+                    </div>
+                    <p class="item-subtitle text-success fw-bold">{{ comp.award }}</p>
+                    <p class="item-meta">{{ comp.date|date:"Y年n月" }}</p>
+                    {% if comp.description %}<p class="item-desc">{{ comp.description }}</p>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}<p class="text-muted">暂无竞赛经历</p>{% endif %}
+    </div>
+</section>
+
+<section id="certificates" class="section bg-light">
+    <div class="container">
+        <h2 class="section-title" data-aos="fade-up">证书资质</h2>
+        {% if certificate_list %}
+        <div class="row g-3">
+            {% for cert in certificate_list %}
+            <div class="col-sm-6 col-lg-4" data-aos="fade-up">
+                <div class="card-item d-flex align-items-center">
+                    {% if cert.image %}
+                    <a href="{{ cert.image.url }}" target="_blank"><img src="{{ cert.image.url }}" alt="{{ cert.name }}" class="cert-thumb me-3"></a>
+                    {% else %}
+                    <div class="cert-icon me-3"><i class="bi bi-patch-check"></i></div>
+                    {% endif %}
+                    <div>
+                        <h4 class="item-title-sm">{{ cert.name }}</h4>
+                        {% if cert.issuer %}<p class="item-meta mb-0">{{ cert.issuer }}</p>{% endif %}
+                        <p class="item-meta mb-0">{{ cert.date|date:"Y年n月" }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}<p class="text-muted">暂无证书</p>{% endif %}
+    </div>
+</section>
+
+<section id="projects" class="section">
+    <div class="container">
+        <h2 class="section-title" data-aos="fade-up">项目作品</h2>
+        {% if project_list %}
+        <div class="row g-4">
+            {% for proj in project_list %}
+            <div class="col-md-6" data-aos="fade-up">
+                <div class="card-item h-100">
+                    <h3 class="item-title">{{ proj.name }}</h3>
+                    <p class="item-tech">{{ proj.tech_stack }}</p>
+                    <p class="item-desc">{{ proj.description }}</p>
+                    <div class="mt-2">
+                        {% if proj.github_url %}<a href="{{ proj.github_url }}" target="_blank" class="btn btn-sm btn-outline-dark me-2"><i class="bi bi-github"></i> 代码</a>{% endif %}
+                        {% if proj.demo_url %}<a href="{{ proj.demo_url }}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-box-arrow-up-right"></i> 演示</a>{% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}<p class="text-muted">暂无项目</p>{% endif %}
+    </div>
+</section>
+
+<section id="grades" class="section bg-light">
+    <div class="container">
+        <h2 class="section-title" data-aos="fade-up">成绩单</h2>
+        {% if grade_list %}
+        <div class="table-responsive" data-aos="fade-up">
+            <table class="table grade-table">
+                <thead><tr><th>课程名称</th><th>成绩</th><th>学分</th><th>学期</th></tr></thead>
+                <tbody>
+                    {% for grade in grade_list %}
+                    <tr><td>{{ grade.course_name }}</td><td>{{ grade.score }}</td><td>{{ grade.credit }}</td><td>{{ grade.semester }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}<p class="text-muted">暂无成绩记录</p>{% endif %}
+    </div>
+</section>
+
+<section id="articles" class="section">
+    <div class="container">
+        <h2 class="section-title" data-aos="fade-up">个人随笔</h2>
+        {% if articles %}
+        <div class="row g-4">
+            {% for article in articles %}
+            <div class="col-md-4" data-aos="fade-up">
+                <div class="article-card">
+                    <h3 class="item-title mb-2"><a href="{% url 'article_detail' article.pk %}" class="text-decoration-none text-dark stretched-link">{{ article.title }}</a></h3>
+                    <p class="item-meta">{{ article.created_at|date:"Y年n月j日" }}</p>
+                    <p class="item-desc">{{ article.content|truncatechars:120 }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}<p class="text-muted">暂无随笔</p>{% endif %}
+    </div>
+</section>
+
+<section id="contact" class="section bg-light">
+    <div class="container">
+        <h2 class="section-title" data-aos="fade-up">联系方式</h2>
+        <div class="row">
+            <div class="col-lg-6" data-aos="fade-right">
+                <p class="text-muted mb-4">有问题或合作意向，欢迎留言。</p>
+                <form class="contact-form" hx-post="{% url 'contact' %}" hx-target="#contactResponse" hx-swap="innerHTML">
+                    <input type="text" name="name" placeholder="你的姓名" required>
+                    <input type="email" name="email" placeholder="你的邮箱" required>
+                    <textarea name="message" placeholder="留言内容..." required></textarea>
+                    <button type="submit" class="btn-submit">发送留言</button>
+                </form>
+                <div id="contactResponse" class="mt-3"></div>
+            </div>
+            <div class="col-lg-6 d-flex flex-column justify-content-center mt-4 mt-lg-0" data-aos="fade-left">
+                {% if profile %}
+                <div class="card-item">
+                    <p class="mb-2"><i class="bi bi-envelope-fill text-primary me-2"></i>{{ profile.email|default:"未填写" }}</p>
+                    <p class="mb-2"><i class="bi bi-github text-primary me-2"></i><a href="{{ profile.github }}" target="_blank">{{ profile.github|default:"未填写" }}</a></p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

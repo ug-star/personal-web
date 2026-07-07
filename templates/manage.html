@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}内容管理 - 个人履历网站{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="section-title mb-2">内容管理</h1>
+                <p class="text-muted mb-0">这里修改的内容会保存到本地 SQLite 数据库。</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'home' %}" class="btn btn-outline-dark btn-sm"><i class="bi bi-house"></i> 返回首页</a>
+                <a href="{% url 'resume_export' %}" class="btn btn-primary btn-sm"><i class="bi bi-download"></i> 导出简历</a>
+            </div>
+        </div>
+
+        {% if messages %}
+        <div class="mb-4">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} mb-2">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="card-item mb-5" id="profile">
+            <h2 class="item-title mb-3">个人简介</h2>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="row g-3">
+                    {% for field in profile_form %}
+                    <div class="col-md-{% if field.name == 'bio_full' or field.name == 'bio_short' %}12{% else %}6{% endif %}">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <button class="btn btn-primary mt-3" type="submit"><i class="bi bi-check2"></i> 保存个人简介</button>
+            </form>
+        </div>
+
+        <div id="education">
+            {% include "partials/manage_section.html" with title="教育背景" model_name="education" items=education_list form=empty_forms.education %}
+        </div>
+        <div id="skills">
+            {% include "partials/manage_section.html" with title="技能分类" model_name="skill-category" items=skill_categories form=skill_category_form %}
+            {% include "partials/manage_section.html" with title="技能" model_name="skill" items=None form=empty_forms.skill skill_categories=skill_categories %}
+        </div>
+        <div id="competitions">
+            {% include "partials/manage_section.html" with title="竞赛经历" model_name="competition" items=competition_list form=empty_forms.competition %}
+        </div>
+        <div id="certificates">
+            {% include "partials/manage_section.html" with title="证书资质" model_name="certificate" items=certificate_list form=empty_forms.certificate upload_hint="支持上传证书图片，保存后首页可点击查看原图。" %}
+        </div>
+        <div id="projects">
+            {% include "partials/manage_section.html" with title="项目作品" model_name="project" items=project_list form=empty_forms.project %}
+        </div>
+        <div id="grades">
+            {% include "partials/manage_section.html" with title="成绩单" model_name="grade" items=grade_list form=empty_forms.grade %}
+        </div>
+        <div id="articles">
+            {% include "partials/manage_section.html" with title="个人随笔" model_name="article" items=articles form=empty_forms.article %}
+        </div>
+    </div>
+</section>
+{% endblock %}

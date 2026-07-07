@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}导出简历 - {% if profile %}{{ profile.name }}{% else %}个人履历{% endif %}{% endblock %}
+
+{% block content %}
+<section class="section export-page">
+    <div class="container">
+        <div class="d-print-none d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="section-title mb-2">导出简历</h1>
+                <p class="text-muted mb-0">点击按钮后选择“另存为 PDF”即可导出。</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'manage' %}" class="btn btn-outline-dark btn-sm">返回管理</a>
+                <button class="btn btn-primary btn-sm" onclick="window.print()"><i class="bi bi-download"></i> 一键导出 PDF</button>
+            </div>
+        </div>
+
+        <article class="resume-sheet">
+            <header class="resume-header">
+                <div>
+                    <h1>{% if profile %}{{ profile.name }}{% else %}你的姓名{% endif %}</h1>
+                    <p>{{ profile.title }}</p>
+                    <p>{{ profile.email }}{% if profile.github %} · {{ profile.github }}{% endif %}</p>
+                </div>
+                {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}" alt="{{ profile.name }}">
+                {% endif %}
+            </header>
+
+            {% if profile.bio_short or profile.bio_full %}
+            <section>
+                <h2>个人简介</h2>
+                {% if profile.bio_short %}<p>{{ profile.bio_short }}</p>{% endif %}
+                {% if profile.bio_full %}<p>{{ profile.bio_full|linebreaksbr }}</p>{% endif %}
+            </section>
+            {% endif %}
+
+            {% if education_list %}
+            <section>
+                <h2>教育背景</h2>
+                {% for edu in education_list %}
+                <div class="resume-item">
+                    <strong>{{ edu.school }}</strong> · {{ edu.major }} · {{ edu.degree }}
+                    <span>{{ edu.start_year }}{% if edu.end_year %}-{{ edu.end_year }}{% else %}-至今{% endif %}</span>
+                    {% if edu.gpa %}<p>GPA：{{ edu.gpa }}</p>{% endif %}
+                    {% if edu.description %}<p>{{ edu.description }}</p>{% endif %}
+                </div>
+                {% endfor %}
+            </section>
+            {% endif %}
+
+            {% if skill_categories %}
+            <section>
+                <h2>技术能力</h2>
+                {% for cat in skill_categories %}
+                <p><strong>{{ cat.name }}：</strong>{% for skill in cat.skill_set.all %}{{ skill.name }}{% if not forloop.last %}、{% endif %}{% endfor %}</p>
+                {% endfor %}
+            </section>
+            {% endif %}
+
+            {% if project_list %}
+            <section>
+                <h2>项目作品</h2>
+                {% for proj in project_list %}
+                <div class="resume-item">
+                    <strong>{{ proj.name }}</strong>
+                    <span>{{ proj.tech_stack }}</span>
+                    <p>{{ proj.description }}</p>
+                    {% if proj.github_url or proj.demo_url %}<p>{{ proj.github_url }} {% if proj.demo_url %} · {{ proj.demo_url }}{% endif %}</p>{% endif %}
+                </div>
+                {% endfor %}
+            </section>
+            {% endif %}
+
+            {% if competition_list %}
+            <section>
+                <h2>竞赛经历</h2>
+                {% for comp in competition_list %}
+                <div class="resume-item">
+                    <strong>{{ comp.name }}</strong> · {{ comp.get_level_display }} · {{ comp.award }}
+                    <span>{{ comp.date|date:"Y.m" }}</span>
+                    {% if comp.description %}<p>{{ comp.description }}</p>{% endif %}
+                </div>
+                {% endfor %}
+            </section>
+            {% endif %}
+
+            {% if certificate_list %}
+            <section>
+                <h2>证书资质</h2>
+                <div class="resume-cert-grid">
+                    {% for cert in certificate_list %}
+                    <div class="resume-cert">
+                        {% if cert.image %}<img src="{{ cert.image.url }}" alt="{{ cert.name }}">{% endif %}
+                        <div>
+                            <strong>{{ cert.name }}</strong>
+                            <p>{{ cert.issuer }} · {{ cert.date|date:"Y.m" }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if grade_list %}
+            <section>
+                <h2>成绩单</h2>
+                <table class="resume-table">
+                    <thead><tr><th>课程</th><th>成绩</th><th>学分</th><th>学期</th></tr></thead>
+                    <tbody>
+                    {% for grade in grade_list %}
+                    <tr><td>{{ grade.course_name }}</td><td>{{ grade.score }}</td><td>{{ grade.credit }}</td><td>{{ grade.semester }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+            {% endif %}
+        </article>
+    </div>
+</section>
+{% endblock %}
